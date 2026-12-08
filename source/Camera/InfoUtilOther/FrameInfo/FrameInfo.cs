@@ -2,7 +2,8 @@
 Read frame info from the Zivid camera.
 
 The frame info consists of the version information for installed software at the time of capture,
-information about the system that captured the frame, and the time stamp of the capture.
+information about the system that captured the frame, the time stamp of the capture, the capture
+metrics, and whether any data was lost in transfer.
 */
 
 using System;
@@ -44,9 +45,6 @@ class Program
                 Console.WriteLine("Acquisition time:");
                 Console.WriteLine(frameInfo.Metrics.AcquisitionTime.Milliseconds + " ms");
 
-                Console.WriteLine("Capture time:");
-                Console.WriteLine(frameInfo.Metrics.CaptureTime.Milliseconds + " ms");
-
                 Console.WriteLine("Thermal throttling time:");
                 Console.WriteLine(frameInfo.Metrics.ThrottlingTime.Milliseconds + " ms");
 
@@ -60,6 +58,15 @@ class Program
                 {
                     Console.WriteLine("Not available for this frame");
                 }
+
+                Console.WriteLine("Packet loss:");
+                Console.WriteLine(frameInfo.Diagnostics.PacketLoss ? "yes" : "no");
+
+                Console.WriteLine("Kernel compute time:");
+                Console.WriteLine(frameInfo.Metrics.KernelComputeTime.Milliseconds + " ms");
+
+                Console.WriteLine("Capture time:");
+                Console.WriteLine(frameInfo.Metrics.CaptureTime.Milliseconds + " ms");
             }
         }
         catch (Exception ex)
