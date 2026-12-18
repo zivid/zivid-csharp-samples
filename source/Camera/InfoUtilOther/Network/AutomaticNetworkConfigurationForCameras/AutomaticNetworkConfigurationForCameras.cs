@@ -36,6 +36,7 @@ class Program
             }
 
             Dictionary<string, List<Zivid.NET.Camera>> localInterfaceIpToCameras = new Dictionary<string, List<Camera>>();
+            var failedCameraSerialNumbers = new HashSet<string>();
 
             foreach (var camera in cameras)
             {
@@ -93,8 +94,8 @@ class Program
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Error when configuring the camera : " + camera.Info.SerialNumber + " " + ex.ToString());
-                    return 1;
+                    Console.WriteLine("Failed to configure camera " + camera.Info.SerialNumber + ": " + ex.Message);
+                    failedCameraSerialNumbers.Add(camera.Info.SerialNumber);
                 }
             }
 
@@ -110,9 +111,14 @@ class Program
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Error when reading Ethernet link speed for camera : " + camera.Info.SerialNumber + " " + ex.ToString());
-                    return 1;
+                    Console.WriteLine("Failed to read Ethernet link speed for camera " + camera.Info.SerialNumber + ": " + ex.Message);
+                    failedCameraSerialNumbers.Add(camera.Info.SerialNumber);
                 }
+            }
+
+            if (failedCameraSerialNumbers.Count > 0)
+            {
+                throw new Exception(failedCameraSerialNumbers.Count + " camera(s) failed, see the errors above");
             }
         }
         catch (Exception ex)
